@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/ambientsound/pms/commands"
+	"github.com/ambientsound/pms/mpd"
 )
 
 var seekTests = []commands.Test{
@@ -21,4 +22,16 @@ var seekTests = []commands.Test{
 
 func TestSeek(t *testing.T) {
 	commands.TestVerb(t, "seek", seekTests)
+}
+
+func TestSeekTrackDuration(t *testing.T) {
+	playing := func(data *commands.TestData) {
+		data.Api.Db().SetPlayerStatus(mpd.PlayerStatus{Elapsed: 290, Time: 301})
+	}
+	commands.TestVerb(t, "seek", []commands.Test{
+		{`+20`, false, playing, nil, []string{}},
+		{`302`, false, playing, nil, []string{}},
+		{`+10`, true, playing, nil, []string{}},
+		{`301`, true, playing, nil, []string{}},
+	})
 }
