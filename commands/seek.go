@@ -36,6 +36,10 @@ func (cmd *Seek) Parse() error {
 		cmd.absolute = int(playerStatus.Elapsed) + lit
 	}
 
+	if playerStatus.Time > 0 && cmd.absolute > playerStatus.Time {
+		return fmt.Errorf("cannot seek to %d seconds: track length is %d seconds", cmd.absolute, playerStatus.Time)
+	}
+
 	return cmd.ParseEnd()
 }
 
